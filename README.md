@@ -1,14 +1,13 @@
 # FxBreezy Runner
 
-Public GitHub Actions scheduler for the private FxBreezy analyst repository.
+Manual GitHub Actions fallback for the private FxBreezy analyst repository.
 
-- Weekday FX scans: minutes 7, 22, 37, and 52 of every hour
-- Weekend crypto scans: minutes 7 and 37
-- Sunday weekend-gap report: 22:30 UTC
 - One scan at a time through workflow concurrency
 - Read-only Telegram health validation before analysis
 - Three state-push attempts, with visible workflow failure if persistence fails
+- Manual scan or weekend-gap mode with an optional dry run and symbol subset
 
-The extra weekday checks are intentional. GitHub schedules are best-effort,
-while the strategy only permits signals from a 30-minute candle for 45 minutes
-after it closes.
+Automatic cron is intentionally disabled because observed GitHub schedule
+events were delayed or skipped beyond the strategy's 45-minute freshness
+window. The Windows `FxBreezyScan` task is the primary 15-minute scheduler;
+this workflow remains available for manual recovery and diagnostics.
