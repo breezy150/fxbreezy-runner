@@ -14,7 +14,7 @@ on:
       dry_run:
         description: "Dry run (print, don't send)"
         required: false
-        default: "false"
+        default: "true"
       symbols:
         description: "Comma-separated symbols (blank = full watchlist)"
         required: false
