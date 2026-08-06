@@ -11,3 +11,5 @@ Automatic cron is intentionally disabled because observed GitHub schedule
 events were delayed or skipped beyond the strategy's 45-minute freshness
 window. The Windows `FxBreezyScan` task is the primary 15-minute scheduler;
 this workflow remains available for manual recovery and diagnostics.
+Manual runs default to dry-run mode; live Telegram sending must be selected
+explicitly.
