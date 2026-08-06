@@ -1,17 +1,16 @@
 name: scan
 
 on:
-  schedule:
-    # Four staggered checks per hour keep every closed 30M candle inside the
-    # scanner's 45-minute freshness window even if one scheduled job is late.
-    # Offsets also avoid GitHub's busiest :00 and :30 dispatch periods.
-    - cron: "7,22,37,52 * * * 1-5"
-    # weekends: crypto only
-    - cron: "7,37 * * * 0,6"
-    # Sunday 22:30 UTC: weekend gap report
-    - cron: "30 22 * * 0"
   workflow_dispatch:
     inputs:
+      mode:
+        description: "Run a market scan or the weekend-gap report"
+        required: true
+        default: "scan"
+        type: choice
+        options:
+          - scan
+          - gap
       dry_run:
         description: "Dry run (print, don't send)"
         required: false
@@ -61,8 +60,8 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           DRY_RUN_INPUT: ${{ github.event.inputs.dry_run }}
+          MODE_INPUT: ${{ github.event.inputs.mode }}
           SYMBOLS_INPUT: ${{ github.event.inputs.symbols }}
-          SCHEDULE_EXPRESSION: ${{ github.event.schedule }}
         run: |
           set -euo pipefail
           args=()
@@ -71,10 +70,8 @@ jobs:
           fi
           if [ -n "$SYMBOLS_INPUT" ]; then
             args+=(--symbols "$SYMBOLS_INPUT")
-          elif [ "$SCHEDULE_EXPRESSION" = "7,37 * * * 0,6" ]; then
-            args+=(--symbols BTCUSD)
           fi
-          if [ "$SCHEDULE_EXPRESSION" = "30 22 * * 0" ]; then
+          if [ "$MODE_INPUT" = "gap" ]; then
             python fxbreezy_bot/scanner.py --gap "${args[@]}"
           else
             python fxbreezy_bot/scanner.py "${args[@]}"
